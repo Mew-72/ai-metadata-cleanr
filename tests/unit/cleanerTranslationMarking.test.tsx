@@ -137,19 +137,12 @@ describe("CleanerInterface translation marking", () => {
   });
 
   it("leaves static instructional copy translatable", async () => {
-    const { container } = await renderWithQueuedFile();
-
-    const hint = Array.from(container.querySelectorAll("div")).find(
-      (d) =>
-        d.textContent ===
-        "Files are auto-renamed to neutral names regardless.",
-    )!;
+    await renderWithQueuedFile();
+    const hint = screen.getByText("Sets the downloaded filename. Extension follows output format.");
     expect(hint.getAttribute("translate")).toBeNull();
     expect(simulateBrowserTranslation(hint)).toBeGreaterThan(0);
 
-    const sizeLabel = Array.from(container.querySelectorAll("span")).find(
-      (s) => s.textContent === "Size",
-    )!;
+    const sizeLabel = screen.getByText("Size");
     expect(sizeLabel.getAttribute("translate")).toBeNull();
   });
 
@@ -162,7 +155,7 @@ describe("CleanerInterface translation marking", () => {
     const slider = container.querySelector("#export-quality") as HTMLInputElement;
 
     await act(async () => {
-      fireEvent.change(slider, { target: { value: "0.5" } });
+      fireEvent.change(slider, { target: { value: "50" } });
     });
 
     await act(async () => {

@@ -152,7 +152,7 @@ describe("sitemap (T01)", () => {
     expect(paths).toContain("/docs/local-first-processing");
   });
 
-  it("lists nothing robots.txt disallows (auth, dashboard, checkout, API)", () => {
+  it("lists nothing robots.txt disallows", () => {
     const rule = [robots().rules].flat()[0];
     const disallow = [rule.disallow ?? []].flat();
     for (const url of urls) {
@@ -194,18 +194,18 @@ describe("robots (T05)", () => {
     expect(result.sitemap).toBe(`${ORIGIN}/sitemap.xml`);
   });
 
-  it("allows public pages and rendering assets", () => {
+  it("allows public pages, rendering assets, and the dashboard sign-in redirect", () => {
     expect(rule.userAgent).toBe("*");
     expect(rule.allow).toBe("/");
     const disallow = [rule.disallow ?? []].flat();
-    for (const p of [...FORMER_MALFORMED_PATHS, "/", "/_next/static/x.js", "/wasm/x.wasm", "/og-image.png"]) {
+    for (const p of [...FORMER_MALFORMED_PATHS, "/", "/dashboard", "/sign-in", "/_next/static/x.js", "/wasm/x.wasm", "/og-image.png"]) {
       expect(disallow.some((d) => p === d || p.startsWith(d)), p).toBe(false);
     }
   });
 
-  it("keeps the intentional auth and dashboard exclusions", () => {
+  it("excludes sign-up, checkout returns, API and analytics endpoints", () => {
     const disallow = [rule.disallow ?? []].flat();
-    for (const p of ["/dashboard", "/sign-in", "/sign-up", "/api/", "/thank-you"]) {
+    for (const p of ["/sign-up", "/thank-you", "/api/", "/ingest/"]) {
       expect(disallow).toContain(p);
     }
   });
