@@ -7,10 +7,6 @@
         "disallow": [
           "/api/",
           "/ingest/",
-          "/dashboard",
-          "/dashboard/",
-          "/sign-in",
-          "/sign-in/",
           "/sign-up",
           "/sign-up/",
           "/thank-you",

@@ -23,7 +23,7 @@ export const LAST_MODIFIED: Record<string, string> = {
   "/privacy": "2026-06-06",
   "/terms": "2026-06-06",
   "/security": "2026-06-06",
-  "/refund": "2026-06-06",
+  "/refund": "2026-12-04",
   "/cookies": "2026-06-06",
 };
 

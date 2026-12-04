@@ -96,6 +96,8 @@ function renderCase(load: LoadCase): string {
 }
 
 beforeEach(() => {
+  // The copyright year in the footer is part of the recorded markup.
+  vi.setSystemTime(new Date("2026-06-15T12:00:00Z"));
   resetAppState();
   window.localStorage.clear();
   resetTranslationMarkers(document);
@@ -104,6 +106,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
 });
 
 describe("Property 2: English page loads render identically", () => {

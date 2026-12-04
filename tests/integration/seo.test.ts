@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * HTTP-level technical SEO checks (plan section 02, T01-T05) against a
  * production build. Unit-level URL invariants live in tests/unit/seo-urls.test.ts.
@@ -56,9 +57,12 @@ function raw(rawPath: string, host?: string): Promise<RawResponse> {
   });
 }
 
-function canonicalOf(html: string): string | null {
-  const tag = html.match(/<link[^>]*rel="canonical"[^>]*>/);
-  return tag?.[0].match(/href="([^"]+)"/)?.[1] ?? null;
+function canonicalOf(html: string): string {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const links = doc.head.querySelectorAll('link[rel="canonical"]');
+  expect(links).toHaveLength(1);
+  // URL serialization normalizes the optional trailing slash on the origin.
+  return new URL(links[0].getAttribute("href") ?? "").href;
 }
 
 beforeAll(async () => {
@@ -67,6 +71,38 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await app?.stop();
+});
+
+describe("Bing crawl findings", () => {
+  async function fetchDocument(path: string) {
+    const res = await app.request(path, {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
+      },
+    });
+    expect(res.status).toBe(200);
+    return new DOMParser().parseFromString(await res.text(), "text/html");
+  }
+
+  it.each([
+    ["/", /image metadata remover/i],
+    ["/c2pa-scanner", /C2PA checker/i],
+  ] as const)("%s serves one descriptive H1 before JavaScript runs", async (path, topic) => {
+    const doc = await fetchDocument(path);
+    const headings = doc.body.querySelectorAll("h1");
+    expect(headings).toHaveLength(1);
+    expect(headings[0].textContent).toMatch(topic);
+    expect(headings[0].closest('[hidden], [aria-hidden="true"]')).toBeNull();
+  });
+
+  it("/refund serves a 150-160 character policy summary", async () => {
+    const doc = await fetchDocument("/refund");
+    const descriptions = doc.head.querySelectorAll<HTMLMetaElement>('meta[name="description"]');
+    expect(descriptions).toHaveLength(1);
+    expect(descriptions[0].content.length).toBeGreaterThanOrEqual(150);
+    expect(descriptions[0].content.length).toBeLessThanOrEqual(160);
+    expect(descriptions[0].content).toMatch(/duplicate.*charge/i);
+  });
 });
 
 describe("T01 sitemap.xml", () => {
@@ -89,8 +125,7 @@ describe("T01 sitemap.xml", () => {
       expect(page.body, `${loc} is noindex`).not.toMatch(
         /<meta[^>]*name="robots"[^>]*noindex/,
       );
-      const canonical = canonicalOf(page.body);
-      if (canonical) expect(canonical, `${loc} canonical`).toBe(loc);
+      expect(canonicalOf(page.body), `${loc} canonical`).toBe(loc);
     }
   });
 });
@@ -110,14 +145,13 @@ describe("T03 canonicalization", () => {
   it("/?ref=launches.uicomet.com is served (attribution kept) and canonicalizes to /", async () => {
     const res = await raw("/?ref=launches.uicomet.com");
     expect(res.status).toBe(200);
-    const canonical = canonicalOf(res.body);
-    if (canonical) expect(canonical).toBe(`${ORIGIN}/`);
+    expect(canonicalOf(res.body)).toBe(`${ORIGIN}/`);
   });
 
   it("no inner page inherits the homepage canonical", async () => {
     for (const p of FORMER_MALFORMED_PATHS) {
       const canonical = canonicalOf((await raw(p)).body);
-      if (canonical) expect(canonical, p).toBe(`${ORIGIN}${p}`);
+      expect(canonical, p).toBe(`${ORIGIN}${p}`);
     }
   });
 });
@@ -154,12 +188,15 @@ describe("T04 redirects", () => {
 });
 
 describe("T05 robots.txt", () => {
-  it("answers 200, allows /, declares the sitemap, keeps auth disallows", async () => {
+  it("allows the dashboard sign-in redirect and disallows sign-up, checkout returns, API and analytics", async () => {
     const res = await raw("/robots.txt");
     expect(res.status).toBe(200);
     expect(res.body).toMatch(/^Allow: \/$/m);
     expect(res.body).toContain(`Sitemap: ${ORIGIN}/sitemap.xml`);
-    for (const p of ["/dashboard", "/sign-in", "/sign-up", "/api/"]) {
+    for (const p of ["/dashboard", "/sign-in"]) {
+      expect(res.body).not.toContain(`Disallow: ${p}`);
+    }
+    for (const p of ["/sign-up", "/thank-you", "/api/", "/ingest/"]) {
       expect(res.body).toContain(`Disallow: ${p}`);
     }
   });

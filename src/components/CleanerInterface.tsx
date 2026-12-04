@@ -83,7 +83,7 @@ const MOCK_C2PA_MANIFEST = {
   },
 };
 
-// â”€â”€ Obfuscated Rate-Limit Storage â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Obfuscated Rate-Limit Storage ──────────────────────────────────────────
 // Storage keys and values are scrambled so users cannot trivially find
 // or edit them via DevTools. A daily rotating salt + integrity hash
 // ensures that manually changing any value invalidates the entire record.
@@ -142,7 +142,7 @@ const getPersistedCleanCount = (): number => {
   let localCount = 0;
   let cookieCount = 0;
 
-  // â”€â”€ localStorage (obfuscated) â”€â”€
+  // ── localStorage (obfuscated) ──
   try {
     const storedDate = localStorage.getItem(_RK.a);
     if (storedDate !== today) {
@@ -166,7 +166,7 @@ const getPersistedCleanCount = (): number => {
     }
   } catch { }
 
-  // â”€â”€ Cookie (obfuscated) â”€â”€
+  // ── Cookie (obfuscated) ──
   try {
     const cookies = document.cookie.split(";");
     let cDate = "";
@@ -202,14 +202,14 @@ const setPersistedCleanCount = (count: number) => {
   const encoded = _encode(count);
   const integrity = _hash(today, count);
 
-  // â”€â”€ localStorage â”€â”€
+  // ── localStorage ──
   try {
     localStorage.setItem(_RK.a, today);
     localStorage.setItem(_RK.b, encoded);
     localStorage.setItem(_RK.c, integrity);
   } catch { }
 
-  // â”€â”€ Cookie (with Secure flag) â”€â”€
+  // ── Cookie (with Secure flag) ──
   try {
     const expires = new Date();
     expires.setHours(23, 59, 59, 999);
@@ -495,8 +495,8 @@ export function CleanerInterface() {
       reader.onerror = () => {
         resolve({
           metadata: {
-            "â—ˆ File Info": `${file.name} Â· ${file.type || "unknown"} Â· ${(file.size / 1024).toFixed(1)} KB`,
-            "â—ˆ Note": "Could not read file bytes. On mobile, try using the file manager instead of the photo gallery picker.",
+            "◈ File Info": `${file.name} · ${file.type || "unknown"} · ${(file.size / 1024).toFixed(1)} KB`,
+            "◈ Note": "Could not read file bytes. On mobile, try using the file manager instead of the photo gallery picker.",
           },
           dimensions,
           riskLevel: "clean",
@@ -555,10 +555,10 @@ export function CleanerInterface() {
                   continue;
 
                 if (isRiskTag(tagKey, groupName)) {
-                  riskTags[`âš  [${groupName.toUpperCase()}] ${tagKey}`] = val;
+                  riskTags[`⚠ [${groupName.toUpperCase()}] ${tagKey}`] = val;
                   riskTagCount++;
                 } else {
-                  structuralTags[`â—ˆ [${groupName.toUpperCase()}] ${tagKey}`] =
+                  structuralTags[`◈ [${groupName.toUpperCase()}] ${tagKey}`] =
                     val;
                 }
               }
@@ -572,7 +572,7 @@ export function CleanerInterface() {
               .join(" ")
               .toLowerCase();
             if (allKeys.includes("jumbf") || allKeys.includes("c2pa")) {
-              riskTags["âš  C2PA Content Credentials"] =
+              riskTags["⚠ C2PA Content Credentials"] =
                 "DETECTED - Cryptographically signed manifest found";
               riskTagCount++;
             }
@@ -587,7 +587,7 @@ export function CleanerInterface() {
               nameL.includes("firefly") ||
               nameL.includes("comfy")
             ) {
-              riskTags["âš  AI Platform Filename"] =
+              riskTags["⚠ AI Platform Filename"] =
                 `Filename "${file.name}" matches known AI generation naming patterns`;
               riskTagCount++;
             }
@@ -602,13 +602,13 @@ export function CleanerInterface() {
         };
 
         if (Object.keys(metadata).length === 0) {
-          metadata["â—ˆ File Info"] =
-            `${file.name} Â· ${file.type || "unknown"} Â· ${(file.size / 1024).toFixed(1)} KB`;
+          metadata["◈ File Info"] =
+            `${file.name} · ${file.type || "unknown"} · ${(file.size / 1024).toFixed(1)} KB`;
           // JPEG/WebP files should almost always have some metadata - if we
           // found none, the mobile photo picker likely re-encoded the file.
           const mimeL = (file.type || "").toLowerCase();
           if (mimeL === "image/jpeg" || mimeL === "image/webp") {
-            metadata["â—ˆ Note"] =
+            metadata["◈ Note"] =
               "No metadata found. On mobile, the photo picker may strip metadata when sharing files. Try selecting the file from Downloads or a file manager app instead.";
           }
         }
@@ -785,9 +785,9 @@ export function CleanerInterface() {
   ): Record<string, string> => {
     if (profile === "none") {
       return {
-        "â—ˆ [FILE] Format": "Purified PNG/JPEG Asset",
-        "â—ˆ [FILE] Signature": "Client-Side Raw Pixel Redraw",
-        "â—ˆ [SECURITY] Status":
+        "◈ [FILE] Format": "Purified PNG/JPEG Asset",
+        "◈ [FILE] Signature": "Client-Side Raw Pixel Redraw",
+        "◈ [SECURITY] Status":
           "Sterilized (All EXIF, XMP, IPTC & C2PA tags permanently deleted)",
       };
     }
@@ -804,38 +804,38 @@ export function CleanerInterface() {
 
     if (profile === "iphone") {
       return {
-        "â—ˆ [EXIF] Make": "Apple",
-        "â—ˆ [EXIF] Model": "iPhone 15 Pro",
-        "â—ˆ [EXIF] LensModel": "iPhone 15 Pro back camera 6.86mm f/1.78",
-        "â—ˆ [EXIF] Software": "17.4.1",
-        "â—ˆ [EXIF] DateTimeOriginal": currentDate,
-        "â—ˆ [SECURITY] Profile Status": injectedLabel,
+        "◈ [EXIF] Make": "Apple",
+        "◈ [EXIF] Model": "iPhone 15 Pro",
+        "◈ [EXIF] LensModel": "iPhone 15 Pro back camera 6.86mm f/1.78",
+        "◈ [EXIF] Software": "17.4.1",
+        "◈ [EXIF] DateTimeOriginal": currentDate,
+        "◈ [SECURITY] Profile Status": injectedLabel,
       };
     }
 
     if (profile === "canon") {
       return {
-        "â—ˆ [EXIF] Make": "Canon",
-        "â—ˆ [EXIF] Model": "Canon EOS 5D Mark IV",
-        "â—ˆ [EXIF] LensModel": "EF24-70mm f/2.8L II USM",
-        "â—ˆ [EXIF] Software": "Firmware Version 1.4.0",
-        "â—ˆ [EXIF] DateTimeOriginal": currentDate,
-        "â—ˆ [SECURITY] Profile Status": injectedLabel,
+        "◈ [EXIF] Make": "Canon",
+        "◈ [EXIF] Model": "Canon EOS 5D Mark IV",
+        "◈ [EXIF] LensModel": "EF24-70mm f/2.8L II USM",
+        "◈ [EXIF] Software": "Firmware Version 1.4.0",
+        "◈ [EXIF] DateTimeOriginal": currentDate,
+        "◈ [SECURITY] Profile Status": injectedLabel,
       };
     }
 
     // sony
     return {
-      "â—ˆ [EXIF] Make": "Sony",
-      "â—ˆ [EXIF] Model": "ILCE-7RM5",
-      "â—ˆ [EXIF] LensModel": "FE 24-70mm F2.8 GM II",
-      "â—ˆ [EXIF] Software": "ILCE-7RM5 v2.00",
-      "â—ˆ [EXIF] DateTimeOriginal": currentDate,
-      "â—ˆ [SECURITY] Profile Status": injectedLabel,
+      "◈ [EXIF] Make": "Sony",
+      "◈ [EXIF] Model": "ILCE-7RM5",
+      "◈ [EXIF] LensModel": "FE 24-70mm F2.8 GM II",
+      "◈ [EXIF] Software": "ILCE-7RM5 v2.00",
+      "◈ [EXIF] DateTimeOriginal": currentDate,
+      "◈ [SECURITY] Profile Status": injectedLabel,
     };
   };
 
-  // Clean a single file utilizing the canvas engine (HEIC convert â†’ resize â†’ re-export)
+  // Clean a single file utilizing the canvas engine (HEIC convert → resize → re-export)
   const cleanSingleFile = async (
     item: UploadedFile,
     index: number,
@@ -1173,12 +1173,12 @@ export function CleanerInterface() {
                 </div>
 
                 <div className="mt-7 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-sans text-[11.5px] text-n500 px-4 text-center">
-                  <span>JPG Â· PNG Â· WebP Â· AVIF Â· HEIC</span>
-                  <span className="text-n300">Â·</span>
+                  <span>JPG · PNG · WebP · AVIF · HEIC</span>
+                  <span className="text-n300">·</span>
                   <span>Up to {tierLimits.maxUploadMB} MB</span>
                   {currentTier !== "pro" && (
                     <>
-                      <span className="text-n300">Â·</span>
+                      <span className="text-n300">·</span>
                       <span>{tierLimits.dailyCleanLimit} free cleans / day</span>
                     </>
                   )}
@@ -1269,7 +1269,7 @@ export function CleanerInterface() {
                               {item.status === "done"
                                 ? "Cleaned"
                                 : item.status === "cleaning"
-                                  ? "Cleaningâ€¦"
+                                  ? "Cleaning…"
                                   : item.status === "audited"
                                     ? "Ready"
                                     : "Pending"}
@@ -1447,9 +1447,9 @@ export function CleanerInterface() {
                         className={`bg-bg border border-muted-border rounded-md px-3 py-2 font-sans text-[13px] text-ink outline-none transition-all focus:border-accent focus:ring-2 focus:ring-accent/15 notranslate ${optionsLocked ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
                       >
                         <option value="auto" translate="no" className="notranslate">Auto (match input)</option>
-                        <option value="image/png" translate="no" className="notranslate">PNG Â· Lossless</option>
-                        <option value="image/jpeg" translate="no" className="notranslate">JPEG Â· Compressed</option>
-                        <option value="image/webp" translate="no" className="notranslate">WebP Â· Modern web</option>
+                        <option value="image/png" translate="no" className="notranslate">PNG · Lossless</option>
+                        <option value="image/jpeg" translate="no" className="notranslate">JPEG · Compressed</option>
+                        <option value="image/webp" translate="no" className="notranslate">WebP · Modern web</option>
                       </select>
                       <div className="font-sans text-[11px] text-n500">
                         PNG ignores quality. HEIC is converted to JPEG.
@@ -1473,7 +1473,7 @@ export function CleanerInterface() {
                     ) : (
                       <div className="inline-flex items-center gap-1.5 font-sans text-[12px] text-accent font-medium">
                         <ShieldCheck size={13} strokeWidth={2.4} />
-                        Pro Â· Unlimited cleans
+                        Pro · Unlimited cleans
                       </div>
                     )}
 
@@ -1482,7 +1482,8 @@ export function CleanerInterface() {
                         <button
                           onClick={handleCleanImages}
                           disabled={isCleanFlowActive}
-                          className="btn-accent w-full sm:w-auto relative overflow-hidden disabled:opacity-90 disabled:cursor-not-allowed"
+                          translate="no"
+                          className="btn-accent w-full sm:w-auto relative overflow-hidden disabled:opacity-90 disabled:cursor-not-allowed notranslate"
                         >
                           {isCleanFlowActive ? (
                             <>
@@ -1582,7 +1583,7 @@ export function CleanerInterface() {
                     cleanedSize === 0
                       ? "-"
                       : sizeDelta >= 0
-                        ? `âˆ’${sizeDelta.toFixed(1)}%`
+                        ? `−${sizeDelta.toFixed(1)}%`
                         : `+${Math.abs(sizeDelta).toFixed(1)}%`;
 
                   const dims = selectedFile.dimensions || "";
@@ -1705,7 +1706,7 @@ export function CleanerInterface() {
                   </span>
                   {/* Translation-volatile: audit progress text. */}
                   <span translate="no" className="pill pill-neutral notranslate">
-                    {selectedFile.status === "audited" ? "Ready" : "Scanningâ€¦"}
+                    {selectedFile.status === "audited" ? "Ready" : "Scanning…"}
                   </span>
                 </div>
                 {/* Translation-volatile: changes with the selected file. */}
@@ -1796,10 +1797,10 @@ export function CleanerInterface() {
                       ? Object.entries(selectedFile.metadata)
                       : null;
                     const riskEntries = entries
-                      ? entries.filter(([k]) => k.startsWith("âš "))
+                      ? entries.filter(([k]) => k.startsWith("⚠"))
                       : [];
                     const structuralEntries = entries
-                      ? entries.filter(([k]) => !k.startsWith("âš "))
+                      ? entries.filter(([k]) => !k.startsWith("⚠"))
                       : [];
 
                     return (
@@ -1812,7 +1813,7 @@ export function CleanerInterface() {
                               translate="no"
                               className="p-4 text-center font-sans text-[12px] text-n400 animate-pulse notranslate"
                             >
-                              Scanning structural headersâ€¦
+                              Scanning structural headers…
                             </div>
                           ) : (
                             <>
@@ -1846,7 +1847,7 @@ export function CleanerInterface() {
                                         translate="no"
                                         className="text-danger break-all notranslate"
                                       >
-                                        {key.replace(/^âš \s*/, "")}
+                                        {key.replace(/^⚠\s*/, "")}
                                       </div>
                                       <div
                                         translate="no"
@@ -1885,7 +1886,7 @@ export function CleanerInterface() {
                                         translate="no"
                                         className="text-n500 break-all notranslate"
                                       >
-                                        {key.replace(/^â—ˆ\s*/, "")}
+                                        {key.replace(/^◈\s*/, "")}
                                       </div>
                                       <div
                                         translate="no"
