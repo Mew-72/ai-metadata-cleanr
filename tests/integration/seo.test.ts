@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * HTTP-level technical SEO checks (plan section 02, T01-T05) against a
  * production build. Unit-level URL invariants live in tests/unit/seo-urls.test.ts.
@@ -67,6 +68,38 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await app?.stop();
+});
+
+describe("Bing crawl findings", () => {
+  async function fetchDocument(path: string) {
+    const res = await app.request(path, {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
+      },
+    });
+    expect(res.status).toBe(200);
+    return new DOMParser().parseFromString(await res.text(), "text/html");
+  }
+
+  it.each([
+    ["/", /image metadata remover/i],
+    ["/c2pa-scanner", /C2PA checker/i],
+  ] as const)("%s serves one descriptive H1 before JavaScript runs", async (path, topic) => {
+    const doc = await fetchDocument(path);
+    const headings = doc.body.querySelectorAll("h1");
+    expect(headings).toHaveLength(1);
+    expect(headings[0].textContent).toMatch(topic);
+    expect(headings[0].closest('[hidden], [aria-hidden="true"]')).toBeNull();
+  });
+
+  it("/refund serves a 150-160 character policy summary", async () => {
+    const doc = await fetchDocument("/refund");
+    const descriptions = doc.head.querySelectorAll<HTMLMetaElement>('meta[name="description"]');
+    expect(descriptions).toHaveLength(1);
+    expect(descriptions[0].content.length).toBeGreaterThanOrEqual(150);
+    expect(descriptions[0].content.length).toBeLessThanOrEqual(160);
+    expect(descriptions[0].content).toMatch(/duplicate.*charge/i);
+  });
 });
 
 describe("T01 sitemap.xml", () => {

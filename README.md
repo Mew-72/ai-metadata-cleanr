@@ -2,7 +2,7 @@
 
 > **Reclaim your reach, bypass algorithmic suppression, and sanitize your digital assets with high-fidelity, browser-only metadata purification.**
 
-ScrubAI is an editorial-grade, premium, high-performance local-first utility designed to neutralize algorithmic reach suppression on modern visual platforms. 
+[ScrubAI](https://www.scrubai.app/) is an editorial-grade, premium, high-performance local-first utility designed to neutralize algorithmic reach suppression on modern visual platforms.
 
 When digital creators upload files to platforms like Instagram, Pinterest, or Facebook, the platforms scan these files for hidden EXIF, XMP, IPTC headers, software-identifying tags (e.g., Midjourney, DALL-E signatures), and cryptographically signed Content Credentials (C2PA/JUMBF). ScrubAI neutralizes this tracking profile entirely in your browser's sandboxed environment, without your assets ever leaving your device.
 
@@ -80,7 +80,7 @@ aimetadatacleaner/
 
 Unlike standard EXIF stripping software that merely updates or clears tag headers, **ScrubAI uses pixel redrawing**. By writing pure RGB pixel buffers to a fresh canvas element and downloading a freshly initiated image, we break the cryptographic hash chain of signed signatures (like C2PA). This is mathematically equivalent to taking a digital photograph of a printed photograph—destroying the provenance trail while keeping every line and tone visually perfect.
 
-For a deeper dive into reaches, math, and suppression bypass techniques, explore our **[Technical Briefing Docs Hub](http://localhost:3000/docs)**.
+For a deeper dive into reaches, math, and suppression bypass techniques, explore our **[Technical Briefing Docs Hub](https://www.scrubai.app/docs)**.
 
 ---
 
