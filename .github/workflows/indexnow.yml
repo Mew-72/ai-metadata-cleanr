@@ -1,0 +1,40 @@
+name: Notify IndexNow
+
+on:
+  repository_dispatch:
+    types: [vercel.deployment.success, vercel.deployment.promoted]
+  schedule:
+    - cron: '37 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow-production
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: >-
+      github.ref_name == github.event.repository.default_branch &&
+      (github.event_name != 'repository_dispatch' || github.event.client_payload.environment == 'production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/indexnow
+          key: indexnow-production-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: indexnow-production-v1-
+      - name: Submit published sitemap changes
+        id: sync
+        run: python3 scripts/indexnow.py "$RUNNER_TEMP/indexnow/sitemap.json"
+      - uses: actions/cache/save@v4
+        if: steps.sync.outputs.updated == 'true'
+        with:
+          path: ${{ runner.temp }}/indexnow
+          key: indexnow-production-v1-${{ github.run_id }}-${{ github.run_attempt }}
