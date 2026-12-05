@@ -24,14 +24,19 @@ class IndexNowTests(unittest.TestCase):
         self.checkpoint = Path(directory.name) / "sitemap.json"
         self.pages = {"/": "2026-01-01", "/refund": "2026-01-01"}
         self.status = 200
+        self.root_file = b"fixture-123"
         self.submissions = []
         network = patch.object(indexnow, "urlopen", side_effect=self.respond)
         self.network = network.start()
         self.addCleanup(network.stop)
 
     def respond(self, request, timeout):
-        if request == indexnow.KEY_LOCATION:
+        if request == indexnow.KEY_DISCOVERY:
             return BytesIO(b"fixture-123")
+        if request == indexnow.ORIGIN + "/fixture-123.txt":
+            response = BytesIO(self.root_file)
+            response.geturl = lambda: request
+            return response
         if request == indexnow.ORIGIN + "/sitemap.xml":
             return BytesIO(sitemap(self.pages))
         self.assertEqual(request.full_url, indexnow.ENDPOINT)
@@ -54,7 +59,7 @@ class IndexNowTests(unittest.TestCase):
         self.assertEqual(self.submissions, [{
             "host": indexnow.HOST,
             "key": "fixture-123",
-            "keyLocation": indexnow.KEY_LOCATION,
+            "keyLocation": indexnow.ORIGIN + "/fixture-123.txt",
             "urlList": [indexnow.ORIGIN + p for p in ["/", "/new", "/refund"]],
         }])
         self.assertFalse(indexnow.sync(self.checkpoint))
@@ -80,10 +85,17 @@ class IndexNowTests(unittest.TestCase):
         self.assertEqual(len(self.submissions), 1)
 
     def test_absent_key_disables_submissions(self):
-        self.network.side_effect = HTTPError(indexnow.KEY_LOCATION, 404, "disabled", {}, None)
+        self.network.side_effect = HTTPError(indexnow.KEY_DISCOVERY, 404, "disabled", {}, None)
         self.assertFalse(indexnow.sync(self.checkpoint))
         self.assertFalse(self.checkpoint.exists())
         self.network.assert_called_once()
+
+    def test_wrong_root_file_leaves_the_checkpoint_untouched(self):
+        self.root_file = b"different"
+        with self.assertRaises(ValueError):
+            indexnow.sync(self.checkpoint, ["/"])
+        self.assertFalse(self.checkpoint.exists())
+        self.assertEqual(self.submissions, [])
 
     def test_empty_sitemap_does_not_report_mass_deletions(self):
         indexnow.sync(self.checkpoint)

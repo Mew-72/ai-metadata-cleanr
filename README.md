@@ -58,9 +58,9 @@ When digital creators upload files to platforms like Instagram, Pinterest, or Fa
 
 ### IndexNow on Vercel
 
-1. Generate a key using [Bing’s IndexNow setup page](https://www.bing.com/indexnow/getstarted).
-2. In Vercel **Settings → Environment Variables**, set `INDEXNOW_KEY` for **Production** and redeploy. The value must be 8 to 128 letters, digits, or hyphens.
-3. Check that the public verification file returns HTTP 200 and contains exactly your key. [Production verification file](https://www.scrubai.app/indexnow-key.txt)
+1. Download the key file from [Bing’s IndexNow setup page](https://www.bing.com/indexnow/getstarted).
+2. In Vercel **Settings → Environment Variables**, set `INDEXNOW_KEY` for **Production** to the key inside the file, then redeploy. Copy only the 8 to 128 letters, digits, or hyphens.
+3. Open `https://www.scrubai.app/<key>.txt`, replacing `<key>.txt` with the downloaded filename. The app serves the file directly at the website root, with HTTP 200 and the key as its entire UTF-8 body. The submission workflow verifies that exact URL before sending it to IndexNow.
 
 The **Notify IndexNow** GitHub Actions workflow reads the live sitemap after successful production deployments and promotions. It also checks daily to catch missed events or retry a failed submission. Its first enabled run records the current sitemap. Subsequent runs submit added pages, pages whose `lastmod` changed, and removed URLs. The workflow keeps the last successful snapshot in the Actions cache. If that cache is cleared, the next run establishes a new baseline.
 

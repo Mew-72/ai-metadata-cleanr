@@ -78,7 +78,7 @@ async function waitForReady(origin: string, timeoutMs = 60_000): Promise<void> {
   throw new Error(`app at ${origin} did not become ready within ${timeoutMs}ms`);
 }
 
-export async function startBuiltApp(): Promise<BuiltApp> {
+export async function startBuiltApp(serverEnv: Record<string, string> = {}): Promise<BuiltApp> {
   if (process.env.SCRUBAI_INTEGRATION_SKIP_BUILD !== "1") {
     await runToCompletion(["run", "build"]);
   }
@@ -92,7 +92,7 @@ export async function startBuiltApp(): Promise<BuiltApp> {
   const server = spawn(
     npmCommand,
     ["run", "start", "--", "--hostname", "localhost", "--port", String(port)],
-    { cwd: repositoryRoot, env: productionEnv, stdio: "inherit", shell: useShell },
+    { cwd: repositoryRoot, env: { ...productionEnv, ...serverEnv }, stdio: "inherit", shell: useShell },
   );
 
   await waitForReady(origin);

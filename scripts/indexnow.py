@@ -12,7 +12,7 @@ from xml.etree import ElementTree
 
 HOST = "www.scrubai.app"
 ORIGIN = f"https://{HOST}"
-KEY_LOCATION = f"{ORIGIN}/indexnow-key.txt"
+KEY_DISCOVERY = f"{ORIGIN}/indexnow-key.txt"
 ENDPOINT = "https://api.indexnow.org/indexnow"
 NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 
@@ -36,7 +36,7 @@ def read_sitemap(xml):
 
 def sync(checkpoint, paths=()):
     try:
-        with urlopen(KEY_LOCATION, timeout=30) as response:
+        with urlopen(KEY_DISCOVERY, timeout=30) as response:
             key = response.read(129).decode("utf-8")
     except HTTPError as error:
         if error.code != 404:
@@ -45,6 +45,11 @@ def sync(checkpoint, paths=()):
         return False
     if not re.fullmatch(r"[A-Za-z0-9-]{8,128}", key):
         raise ValueError("Invalid IndexNow verification file")
+
+    key_location = f"{ORIGIN}/{key}.txt"
+    with urlopen(key_location, timeout=30) as response:
+        if response.geturl() != key_location or response.read(129) != key.encode("utf-8"):
+            raise ValueError("The root verification file must serve the exact IndexNow key")
 
     with urlopen(f"{ORIGIN}/sitemap.xml", timeout=30) as response:
         current = read_sitemap(response.read())
@@ -66,7 +71,7 @@ def sync(checkpoint, paths=()):
     changed = sorted(requested)
     for start in range(0, len(changed), 10_000):
         urls = changed[start:start + 10_000]
-        body = {"host": HOST, "key": key, "keyLocation": KEY_LOCATION, "urlList": urls}
+        body = {"host": HOST, "key": key, "keyLocation": key_location, "urlList": urls}
         request = Request(
             ENDPOINT,
             data=json.dumps(body).encode("utf-8"),
