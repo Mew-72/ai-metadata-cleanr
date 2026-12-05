@@ -94,6 +94,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   resetTranslationMarkers(document);
   document.body.style.overflow = "";
 });
@@ -158,6 +159,8 @@ describe("CleanerInterface translation marking", () => {
       fireEvent.change(slider, { target: { value: "50" } });
     });
 
+    // The jsdom decoder stays pending, so the progress interval needs a test clock.
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: /Clean 1 image/ }));
     });

@@ -4,6 +4,11 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       {
+        // Serve Bing's downloaded filename at the root using the Vercel key.
+        source: "/:indexNowKey([A-Za-z0-9-]{8,128}).txt",
+        destination: "/indexnow/:indexNowKey",
+      },
+      {
         source: "/ingest/static/:path*",
         destination: "https://us-assets.i.posthog.com/static/:path*",
       },

@@ -13,6 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startBuiltApp, type BuiltApp } from "./support/builtApp";
 
 const ORIGIN = "https://www.scrubai.app";
+const INDEXNOW_TEST_KEY = "IndexNow-test-fixture";
 
 const FORMER_MALFORMED_PATHS = [
   "/about",
@@ -66,11 +67,30 @@ function canonicalOf(html: string): string {
 }
 
 beforeAll(async () => {
-  app = await startBuiltApp();
+  app = await startBuiltApp({ INDEXNOW_KEY: INDEXNOW_TEST_KEY, VERCEL_ENV: "production" });
 });
 
 afterAll(async () => {
   await app?.stop();
+});
+
+describe("IndexNow key file", () => {
+  it("serves the downloaded filename directly at the root", async () => {
+    const discovery = await raw("/indexnow-key.txt");
+    expect(discovery.status).toBe(200);
+    expect(discovery.body).toBe(INDEXNOW_TEST_KEY);
+    const res = await raw(`/${INDEXNOW_TEST_KEY}.txt`);
+    expect(res.status).toBe(200);
+    expect(res.location).toBeNull();
+    expect(res.type).toBe("text/plain; charset=utf-8");
+    expect(res.body).toBe(INDEXNOW_TEST_KEY);
+  });
+
+  it("returns 404 for a different key, even with a query parameter", async () => {
+    for (const path of ["/different-key.txt", `/different-key.txt?key=${INDEXNOW_TEST_KEY}`]) {
+      expect((await raw(path)).status, path).toBe(404);
+    }
+  });
 });
 
 describe("Bing crawl findings", () => {
