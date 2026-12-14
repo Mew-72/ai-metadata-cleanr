@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, Suspense } from "react";
+import React, { useEffect, useRef, Suspense } from "react";
 import posthog from "posthog-js";
 import { useUser } from "@clerk/nextjs";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -12,14 +12,19 @@ import "../../instrumentation-client";
 // 1. Clerk Identity Sync component
 function PostHogUserIdentifier() {
   const { user, isLoaded } = useUser();
+  const wasSignedIn = useRef(false);
 
   useEffect(() => {
     if (!isLoaded) return;
     if (user) {
+      wasSignedIn.current = true;
       posthog.identify(user.id, {
         email: user.primaryEmailAddress?.emailAddress,
         name: user.fullName,
       });
+    } else if (wasSignedIn.current) {
+      wasSignedIn.current = false;
+      posthog.reset();
     }
   }, [user, isLoaded]);
 
