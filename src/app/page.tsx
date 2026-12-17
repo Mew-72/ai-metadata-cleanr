@@ -70,58 +70,77 @@ export default function Home() {
                 title: "Drop your image",
                 body: `JPEG, PNG, WebP, AVIF, or HEIC from your phone. Up to ${TIER_LIMITS.guest_free.maxUploadMB} MB free, ${TIER_LIMITS.pro.maxUploadMB} MB on Pro.`,
                 linkHref: "/docs/marketplace-and-social-gps-privacy",
-                linkLabel: "What phone photos leak before you share",
+                linkLabel: "See what phone photos leak",
               },
               {
                 step: "02",
                 title: "We redraw the pixels",
                 body: "An invisible HTML5 canvas renders raw RGB data. EXIF, GPS, XMP, JUMBF, C2PA - all of it lives in the file structure, not the pixels.",
                 linkHref: "/docs/pixel-redraw-technique",
-                linkLabel: "How pixel redraw destroys C2PA & EXIF",
+                linkLabel: "Read how pixel redraw works",
               },
               {
                 step: "03",
                 title: "Download the clean file",
                 body: "A fresh export with all embedded metadata removed. JPEG output uses 95% quality canvas re-encoding, which may alter pixel values slightly — that is exactly what destroys every signed metadata block.",
                 linkHref: "/c2pa-scanner",
-                linkLabel: "Verify your export in our C2PA scanner",
+                linkLabel: "Check your export for C2PA",
               },
             ].map((s) => (
-              <div key={s.step} className="card-soft p-6 flex flex-col">
+              <Link
+                key={s.step}
+                href={s.linkHref}
+                className="group card-soft taste-card p-6 flex flex-col focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
                 <div className="font-mono text-[12px] text-accent font-medium mb-3">
                   {s.step}
                 </div>
                 <h3 className="font-sans text-[16px] font-semibold tracking-tight text-ink mb-2">
                   {s.title}
                 </h3>
-                <p className="font-sans text-[13.5px] leading-relaxed text-n500 mb-4">
+                <p className="font-sans text-[13.5px] leading-relaxed text-n500 mb-5">
                   {s.body}
                 </p>
-                <Link
-                  href={s.linkHref}
-                  className="mt-auto inline-flex items-center gap-1.5 font-sans text-[12.5px] font-medium text-accent hover:underline"
-                >
-                  {s.linkLabel}
-                  <ArrowRight size={12} strokeWidth={2.2} />
-                </Link>
-              </div>
+                <span className="mt-auto inline-flex items-center gap-1.5 font-sans text-[12.5px] font-medium text-accent">
+                  <span className="taste-link">{s.linkLabel}</span>
+                  <ArrowRight size={12} strokeWidth={2.2} className="taste-arrow" />
+                </span>
+              </Link>
             ))}
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] font-sans text-n500">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-[13px] font-sans text-n500">
             <Link
               href="/docs/local-first-processing"
-              className="hover:text-ink underline underline-offset-4 decoration-muted-border hover:decoration-accent transition-colors"
+              className="taste-link hover:text-ink"
             >
-              How browser-local processing protects your privacy
+              Read how local processing works
             </Link>
             <span className="hidden sm:inline text-n300">·</span>
             <Link
               href="/about"
-              className="hover:text-ink underline underline-offset-4 decoration-muted-border hover:decoration-accent transition-colors"
+              className="taste-link hover:text-ink"
             >
-              Why we built ScrubAI
+              See why we built ScrubAI
             </Link>
+            <span className="hidden sm:inline text-n300">·</span>
+            <a
+              href="https://github.com/Mew-72/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="taste-link hover:text-ink"
+            >
+              Follow on GitHub
+            </a>
+            <span className="hidden sm:inline text-n300">·</span>
+            <a
+              href="https://www.linkedin.com/in/mayank-kumar77/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="taste-link hover:text-ink"
+            >
+              Connect on LinkedIn
+            </a>
           </div>
         </div>
       </section>
@@ -149,62 +168,63 @@ export default function Home() {
                 title: "100% client-side",
                 body: "Image bytes never go over the network. The canvas pipeline runs entirely inside your browser sandbox.",
                 linkHref: "/security",
-                linkLabel: "How our zero-upload security works",
+                linkLabel: "Verify zero-upload security",
               },
               {
                 icon: Layers,
                 title: "Pixel redraw, not tag deletion",
                 body: "Most tools strip EXIF headers and stop. ScrubAI rebuilds the file from raw pixels, so JUMBF blocks and signed C2PA chains are gone too.",
                 linkHref: "/docs/c2pa-explained",
-                linkLabel: "What C2PA proves (and what it doesn't)",
+                linkLabel: "See what C2PA proves",
               },
               {
                 icon: Fingerprint,
                 title: "C2PA & 'Made with AI' tags",
                 body: "Cryptographically signed Content Credentials embedded by Adobe, OpenAI, and Midjourney are removed at the source.",
                 linkHref: "/docs/reach-penalties",
-                linkLabel: "Why Instagram & Pinterest penalize AI metadata",
+                linkLabel: "See why platforms penalize AI",
               },
               {
                 icon: Zap,
                 title: `Batch up to ${TIER_LIMITS.pro.maxBatchSize} images`,
                 body: "Pro users drag in queues, run them through the cleaner in one pass, and download a single ZIP. Built for workflows.",
                 linkHref: "/pricing",
-                linkLabel: "Compare Free vs. Lifetime Pro",
+                linkLabel: "Compare Free and Pro",
               },
               {
                 icon: Eye,
                 title: "Live metadata inspector",
                 body: "See exactly what's in your file before stripping it. EXIF, IPTC, XMP, and C2PA structures surfaced in plain language.",
                 linkHref: "/docs/ai-generators-metadata-guide",
-                linkLabel: "What ChatGPT, Midjourney & ComfyUI embed",
+                linkLabel: "See what AI tools embed",
               },
               {
                 icon: ShieldCheck,
                 title: "Zero telemetry on content",
                 body: "We track UI events to improve the product. We never log image bytes, filenames, or extracted metadata. Period.",
                 linkHref: "/privacy",
-                linkLabel: "Read how we handle data & privacy",
+                linkLabel: "Read our privacy policy",
               },
             ].map((f) => (
-              <div key={f.title} className="card-soft p-6 flex flex-col">
+              <Link
+                key={f.title}
+                href={f.linkHref}
+                className="group card-soft taste-card p-6 flex flex-col focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
                 <span className="w-10 h-10 rounded-lg bg-accent-soft text-accent flex items-center justify-center mb-3.5">
                   <f.icon size={17} strokeWidth={2} />
                 </span>
                 <h3 className="font-sans text-[15.5px] font-semibold tracking-tight text-ink mb-1.5">
                   {f.title}
                 </h3>
-                <p className="font-sans text-[13.5px] leading-relaxed text-n500 mb-4">
+                <p className="font-sans text-[13.5px] leading-relaxed text-n500 mb-5">
                   {f.body}
                 </p>
-                <Link
-                  href={f.linkHref}
-                  className="mt-auto inline-flex items-center gap-1.5 font-sans text-[12.5px] font-medium text-accent hover:underline"
-                >
-                  {f.linkLabel}
-                  <ArrowRight size={12} strokeWidth={2.2} />
-                </Link>
-              </div>
+                <span className="mt-auto inline-flex items-center gap-1.5 font-sans text-[12.5px] font-medium text-accent">
+                  <span className="taste-link">{f.linkLabel}</span>
+                  <ArrowRight size={12} strokeWidth={2.2} className="taste-arrow" />
+                </span>
+              </Link>
             ))}
           </div>
         </div>

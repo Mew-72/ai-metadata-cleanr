@@ -160,16 +160,28 @@ export default function ThankYouPage() {
                     Solo developer · ScrubAI
                   </div>
                 </div>
-                <a
-                  href="https://github.com/Mew-72"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="ml-auto w-9 h-9 rounded-md border border-muted-border bg-bg flex items-center justify-center text-n500 hover:bg-ink hover:text-bg hover:border-ink transition-colors"
-                  title="GitHub"
-                  aria-label="Visit GitHub"
-                >
-                  <ExternalLink size={14} strokeWidth={2.2} />
-                </a>
+                <div className="ml-auto flex items-center gap-2">
+                  <a
+                    href="https://github.com/Mew-72/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-9 h-9 rounded-md border border-muted-border bg-bg flex items-center justify-center text-n500 hover:bg-ink hover:text-bg hover:border-ink transition-colors"
+                    title="GitHub"
+                    aria-label="Visit GitHub"
+                  >
+                    <ExternalLink size={14} strokeWidth={2.2} />
+                  </a>
+                  <a
+                    href="https://www.linkedin.com/in/mayank-kumar77/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 h-9 rounded-md border border-muted-border bg-bg inline-flex items-center justify-center font-sans text-[12px] font-medium text-n600 hover:bg-ink hover:text-bg hover:border-ink transition-colors"
+                    title="LinkedIn"
+                    aria-label="Visit LinkedIn"
+                  >
+                    LinkedIn
+                  </a>
+                </div>
               </div>
             </div>
           </div>
