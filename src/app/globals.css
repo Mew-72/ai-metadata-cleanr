@@ -454,6 +454,58 @@ body {
   box-shadow: 0 12px 28px -16px rgba(15, 23, 42, 0.18);
 }
 
+/* ── TASTE-SKILL LINKED CARD & UNDERLINE MICRO-INTERACTIONS ──────── */
+.taste-link {
+  background-image: linear-gradient(currentColor, currentColor),
+    linear-gradient(var(--muted), var(--muted));
+  background-position: 0 100%, 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 1px, 100% 1px;
+  padding-bottom: 2px;
+  transition: color 150ms cubic-bezier(.2, .8, .2, 1),
+    background-size 150ms cubic-bezier(.2, .8, .2, 1);
+}
+
+.taste-arrow {
+  transition: transform 150ms cubic-bezier(.2, .8, .2, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .taste-card {
+    transition: transform 180ms cubic-bezier(.2, .8, .2, 1),
+      border-color 180ms cubic-bezier(.2, .8, .2, 1),
+      box-shadow 180ms cubic-bezier(.2, .8, .2, 1);
+  }
+
+  .taste-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--n300);
+    box-shadow: 0 12px 24px -10px rgba(11, 18, 32, 0.14);
+  }
+
+  .taste-card:active {
+    transform: translateY(0) scale(0.992);
+    transition-duration: 90ms;
+  }
+
+  .taste-card:hover .taste-arrow,
+  .taste-link:hover .taste-arrow {
+    transform: translateX(3px);
+  }
+
+  .taste-link:hover {
+    background-size: 100% 1px, 100% 1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .taste-card,
+  .taste-arrow,
+  .taste-link {
+    transition: none;
+  }
+}
+
 /* ── PILLS (chips for status/tier badges) ────────────────────────── */
 .pill {
   display: inline-flex;

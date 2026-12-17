@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { UserButton, SignInButton } from "@clerk/nextjs";
 import { useAppAuth } from "../hooks/useAppAuth";
+import { PromoBanner } from "./PromoBanner";
 import { Sun, Moon, Menu, X, ShieldCheck, ChevronDown } from "lucide-react";
 
 const NAV_LINKS: { label: string; href: string; match?: (p: string) => boolean }[] = [
@@ -72,6 +73,7 @@ export function Header() {
       className={`sticky top-0 z-50 w-full bg-bg/80 backdrop-blur-xl transition-all duration-200 ${scrolled ? "border-b border-muted-border" : "border-b border-transparent"
         }`}
     >
+      <PromoBanner />
       <div className="max-w-[1200px] mx-auto w-full flex items-center justify-between px-4 sm:px-6 lg:px-8 h-16 gap-4">
         {/* Brand */}
         <Link

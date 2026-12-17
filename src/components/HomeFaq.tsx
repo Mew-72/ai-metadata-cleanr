@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { PRICING } from "../config/pricing";
+import { PRICING, TIER_LIMITS } from "../config/pricing";
 
 const faqs = [
   {
@@ -23,7 +23,7 @@ const faqs = [
   },
   {
     q: "Is Lifetime Pro really one-time?",
-    a: `Yes. Lifetime Pro is a one-time ${PRICING.displayPrice} payment via PayPal. No monthly fees, no auto-renew. It unlocks batch processing up to 50 files, ZIP exports, and priority support - for life.`,
+    a: `Yes. Lifetime Pro is currently ${PRICING.displayPrice} (${PRICING.discountLabel}, down from ${PRICING.originalDisplayPrice}) via PayPal. No monthly fees, no auto-renew. It unlocks batch processing up to ${TIER_LIMITS.pro.maxBatchSize} files, ZIP exports, and priority support - for life.`,
   },
 ];
 

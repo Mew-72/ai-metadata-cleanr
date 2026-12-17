@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Header } from "../../components/Header";
 import { Footer } from "../../components/Footer";
 import { useAppAuth } from "../../hooks/useAppAuth";
+import { TIER_LIMITS } from "../../config/pricing";
 import posthog from "posthog-js";
 import {
   Sparkles,
@@ -64,7 +65,7 @@ export default function ThankYouPage() {
 
             <p className="font-sans text-[15px] lg:text-[16px] text-n500 leading-relaxed max-w-xl mx-auto">
               Your payment was processed by PayPal and Pro features are unlocked
-              on your account for life. Unlimited cleans, batches up to 50 images,
+              on your account for life. Unlimited cleans, batches up to {TIER_LIMITS.pro.maxBatchSize} images,
               ZIP exports, and every future tool we ship.
             </p>
           </div>
@@ -92,7 +93,7 @@ export default function ThankYouPage() {
                 {
                   icon: ShieldCheck,
                   title: "Batch processing",
-                  body: "Drag up to 50 images per batch. Download the result as a single ZIP.",
+                  body: `Drag up to ${TIER_LIMITS.pro.maxBatchSize} images per batch. Download the result as a single ZIP.`,
                 },
                 {
                   icon: Heart,
@@ -159,16 +160,28 @@ export default function ThankYouPage() {
                     Solo developer · ScrubAI
                   </div>
                 </div>
-                <a
-                  href="https://github.com/Mew-72"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="ml-auto w-9 h-9 rounded-md border border-muted-border bg-bg flex items-center justify-center text-n500 hover:bg-ink hover:text-bg hover:border-ink transition-colors"
-                  title="GitHub"
-                  aria-label="Visit GitHub"
-                >
-                  <ExternalLink size={14} strokeWidth={2.2} />
-                </a>
+                <div className="ml-auto flex items-center gap-2">
+                  <a
+                    href="https://github.com/Mew-72/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-9 h-9 rounded-md border border-muted-border bg-bg flex items-center justify-center text-n500 hover:bg-ink hover:text-bg hover:border-ink transition-colors"
+                    title="GitHub"
+                    aria-label="Visit GitHub"
+                  >
+                    <ExternalLink size={14} strokeWidth={2.2} />
+                  </a>
+                  <a
+                    href="https://www.linkedin.com/in/mayank-kumar77/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 h-9 rounded-md border border-muted-border bg-bg inline-flex items-center justify-center font-sans text-[12px] font-medium text-n600 hover:bg-ink hover:text-bg hover:border-ink transition-colors"
+                    title="LinkedIn"
+                    aria-label="Visit LinkedIn"
+                  >
+                    LinkedIn
+                  </a>
+                </div>
               </div>
             </div>
           </div>

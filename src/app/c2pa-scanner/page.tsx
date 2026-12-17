@@ -7,6 +7,8 @@ import { Footer } from "../../components/Footer";
 import { useAppAuth } from "../../hooks/useAppAuth";
 import posthog from "posthog-js";
 import { BillingModal } from "../../components/BillingModal";
+import { C2PA_SCANNER_MAX_UPLOAD_MB, PRICING, TIER_LIMITS } from "../../config/pricing";
+import { resolveTier } from "../../lib/tierResolver";
 import { formatSignatureTimestamp } from "@/lib/localeFormat";
 import { createPortal } from "react-dom";
 import {
@@ -177,7 +179,9 @@ export default function C2paScannerPage() {
   const [isGuestLimitModalOpen, setIsGuestLimitModalOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
-  const { isPro, isSignedIn } = useAppAuth();
+  const { isPro, isSignedIn, isLoaded } = useAppAuth();
+  const currentTier = resolveTier({ isLoaded, isSignedIn, isPro });
+  const tierLimits = TIER_LIMITS[currentTier];
   const activeTier = isPro ? "pro" : "free";
 
   useEffect(() => {
@@ -232,7 +236,10 @@ export default function C2paScannerPage() {
       return;
     }
 
-    if (activeTier === "free" && getPersistedC2paScanCount() >= 5) {
+    if (
+      tierLimits.dailyScanLimit > 0 &&
+      getPersistedC2paScanCount() >= tierLimits.dailyScanLimit
+    ) {
       setIsGuestLimitModalOpen(true);
       return;
     }
@@ -479,7 +486,9 @@ export default function C2paScannerPage() {
                 <span className="hidden sm:inline text-n300">·</span>
                 <span className="text-[12.5px] text-n500">100% in your browser</span>
                 <span className="hidden sm:inline text-n300">·</span>
-                <span className="text-[12.5px] text-n500">{scanCount} / 5 scans today</span>
+                <span className="text-[12.5px] text-n500">
+                  {scanCount} / {tierLimits.dailyScanLimit} scans today
+                </span>
               </div>
             )}
             {mounted && isPro && (
@@ -574,11 +583,13 @@ export default function C2paScannerPage() {
                         <div className="mt-7 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-sans text-[11.5px] text-n500 px-4 text-center">
                           <span>JPG · PNG · WebP · AVIF</span>
                           <span className="text-n300">·</span>
-                          <span>Up to 15 MB</span>
-                          {!isPro && (
+                          <span>Up to {C2PA_SCANNER_MAX_UPLOAD_MB} MB</span>
+                          {tierLimits.dailyScanLimit > 0 && (
                             <>
                               <span className="text-n300">·</span>
-                              <span>5 free scans / day</span>
+                              <span>
+                                {tierLimits.dailyScanLimit} free scans / day
+                              </span>
                             </>
                           )}
                         </div>
@@ -903,15 +914,15 @@ export default function C2paScannerPage() {
                     Daily limit reached
                   </div>
                   <h3 className="font-sans text-[20px] font-semibold text-ink tracking-tight mt-0.5">
-                    You&apos;ve used 5 / 5 free scans
+                    You&apos;ve used {tierLimits.dailyScanLimit} / {tierLimits.dailyScanLimit} free scans
                   </h3>
                 </div>
               </div>
 
               <p className="font-sans text-[13.5px] text-n600 leading-relaxed mb-5">
                 {isSignedIn
-                  ? "Upgrade to Lifetime Pro for unlimited daily scans and full provenance insights."
-                  : "Create a free account to keep going, or upgrade to Pro for unlimited verifications."}
+                  ? `Upgrade to Lifetime Pro (${PRICING.displayPrice}, ${PRICING.discountLabel} off ${PRICING.originalDisplayPrice}) for unlimited daily scans and full provenance insights.`
+                  : `Create a free account to unlock ${TIER_LIMITS.user_free.dailyScanLimit} scans/day, or upgrade to Pro for ${PRICING.displayPrice} (${PRICING.discountLabel}).`}
               </p>
 
               <div className="flex flex-col gap-2.5">

@@ -80,7 +80,7 @@ describe("Property 2: rendered prices come from src/config/pricing.ts", () => {
           expect(tokens.length).toBeGreaterThan(0);
           for (const token of tokens) {
             expect(
-              [PRICING.displayPrice, "$0"],
+              [PRICING.displayPrice, PRICING.originalDisplayPrice, "$0"],
               `unexpected price token ${token}`,
             ).toContain(token);
           }
@@ -99,7 +99,10 @@ describe("Property 2: rendered prices come from src/config/pricing.ts", () => {
       <BillingModal isOpen onClose={() => {}} />,
     );
     for (const token of tokens) {
-      expect([PRICING.displayPrice, "$0"], token).toContain(token);
+      expect(
+        [PRICING.displayPrice, PRICING.originalDisplayPrice, "$0"],
+        token,
+      ).toContain(token);
     }
   });
 
@@ -112,7 +115,7 @@ describe("Property 2: rendered prices come from src/config/pricing.ts", () => {
       minCaptureAmount: PRICING.minCaptureAmount,
     };
     expect(snapshot).toEqual(baselineFor("pricing", "PRICING", snapshot));
-    expect(snapshot.amount).toBe("24.99");
+    expect(snapshot.amount).toBe("4.99");
     expect(snapshot.currency).toBe("USD");
   });
 });
@@ -162,7 +165,7 @@ describe("Property 2: the PayPal create-order payload is unchanged", () => {
     expect(payload).toEqual(baselineFor("pricing", "createOrderPayload", payload));
     expect(payload.purchase_units[0].amount).toEqual({
       currency_code: "USD",
-      value: "24.99",
+      value: "4.99",
     });
   });
 });

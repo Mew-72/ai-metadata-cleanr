@@ -9,7 +9,7 @@ import { Check, X, ArrowRight } from "lucide-react";
 import { useAppAuth } from "../../hooks/useAppAuth";
 import { SignInButton } from "@clerk/nextjs";
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
-import { PRICING } from "../../config/pricing";
+import { PRICING, TIER_LIMITS } from "../../config/pricing";
 
 interface Row {
   label: string;
@@ -71,26 +71,26 @@ const COMPARISON: Group[] = [
       {
         label: "Batch queue",
         hint: "Process multiple files in one drag-and-drop",
-        free: tag("1 at a time"),
-        pro: tag("50 at once", "accent"),
+        free: tag(`${TIER_LIMITS.guest_free.maxBatchSize} at a time`),
+        pro: tag(`${TIER_LIMITS.pro.maxBatchSize} at once`, "accent"),
       },
       {
         label: "Daily cleans",
         hint: "Images cleaned per day",
-        free: tag("5 / day"),
+        free: tag(`${TIER_LIMITS.guest_free.dailyCleanLimit} / day (${TIER_LIMITS.user_free.dailyCleanLimit} signed in)`),
         pro: tag("Unlimited", "success"),
       },
       {
         label: "Daily C2PA scans",
         hint: "Verified images via the C2PA scanner per day",
-        free: tag("5 / day"),
+        free: tag(`${TIER_LIMITS.guest_free.dailyScanLimit} / day (${TIER_LIMITS.user_free.dailyScanLimit} signed in)`),
         pro: tag("Unlimited", "success"),
       },
       {
         label: "Max file size",
         hint: "Per individual image",
-        free: tag("25 MB"),
-        pro: tag("100 MB", "accent"),
+        free: tag(`${TIER_LIMITS.guest_free.maxUploadMB} MB`),
+        pro: tag(`${TIER_LIMITS.pro.maxUploadMB} MB`, "accent"),
       },
     ],
   },
@@ -128,9 +128,11 @@ export default function PricingPage() {
         {/* ── HEADER ─────────────────────────────────────── */}
         <section className="hero-gradient">
           <div className="max-w-[1200px] mx-auto w-full px-4 sm:px-6 lg:px-8 pt-20 lg:pt-24 pb-12 lg:pb-16 text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-muted-border bg-bg px-3 py-1 text-[12px] font-medium text-n600 mb-6">
+            <div className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent-soft px-3.5 py-1 text-[12px] font-medium text-accent mb-6">
               <span className="w-1.5 h-1.5 rounded-full bg-accent" />
-              Lifetime access — no subscriptions
+              Limited-time price drop ({PRICING.discountLabel}):{" "}
+              <span className="line-through opacity-70">{PRICING.originalDisplayPrice}</span>{" "}
+              {PRICING.displayPrice} lifetime — no subscriptions
             </div>
             <h1 className="font-sans text-[40px] sm:text-[52px] lg:text-[60px] font-semibold tracking-tight leading-[1.05] text-ink mb-5">
               Pay once.{" "}
@@ -164,10 +166,10 @@ export default function PricingPage() {
 
                 <ul className="flex flex-col gap-2.5 mb-8">
                   {[
-                    "1 image at a time",
-                    "5 cleans per day",
-                    "5 C2PA scans per day",
-                    "25 MB max file size",
+                    `${TIER_LIMITS.guest_free.maxBatchSize} image at a time`,
+                    `${TIER_LIMITS.guest_free.dailyCleanLimit} cleans per day (${TIER_LIMITS.user_free.dailyCleanLimit}/day signed in)`,
+                    `${TIER_LIMITS.guest_free.dailyScanLimit} C2PA scans per day (${TIER_LIMITS.user_free.dailyScanLimit}/day signed in)`,
+                    `${TIER_LIMITS.guest_free.maxUploadMB} MB max file size`,
                     "EXIF, GPS, IPTC, XMP, C2PA stripping",
                   ].map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-[14px] text-n600">
@@ -199,30 +201,33 @@ export default function PricingPage() {
               <div className="relative card-soft p-8 lg:p-10 flex flex-col border-accent/40 shadow-[0_24px_60px_-30px_rgba(225,29,72,0.35)]">
                 <div className="absolute -top-3 right-6">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-accent text-white px-3 py-1 font-sans text-[11px] font-semibold">
-                    Lifetime
+                    Lifetime · {PRICING.discountLabel}
                   </span>
                 </div>
 
                 <div className="font-sans text-[12px] uppercase tracking-wider text-accent mb-3">
                   Pro
                 </div>
-                <div className="mb-1">
+                <div className="mb-1 flex items-baseline gap-2.5">
                   <span className="font-sans text-[44px] font-semibold tracking-tight text-ink">
                     {PRICING.displayPrice}
                   </span>
-                  <span className="font-sans text-[14px] text-n500 ml-2">one-time</span>
+                  <span className="font-sans text-[20px] text-n400 line-through">
+                    {PRICING.originalDisplayPrice}
+                  </span>
+                  <span className="font-sans text-[14px] text-n500">one-time</span>
                 </div>
                 <p className="font-sans text-[14px] text-n500 leading-relaxed mb-7 mt-2">
-                  Built for creators with workflows. Batch up to 50 images,
+                  Built for creators with workflows. Batch up to {TIER_LIMITS.pro.maxBatchSize} images,
                   unlimited daily cleans, ZIP exports, and every future tool —
                   for life.
                 </p>
 
                 <ul className="flex flex-col gap-2.5 mb-8">
                   {[
-                    "Up to 50 images in one batch",
+                    `Up to ${TIER_LIMITS.pro.maxBatchSize} images in one batch`,
                     "Unlimited cleans & C2PA scans",
-                    "100 MB max file size",
+                    `${TIER_LIMITS.pro.maxUploadMB} MB max file size`,
                     "ZIP exports",
                     "Priority support",
                     "All future tools included",

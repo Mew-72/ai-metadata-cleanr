@@ -6,6 +6,8 @@ import { SignOutButton, useClerk } from "@clerk/nextjs";
 import { useAppAuth, useAppUser } from "../../hooks/useAppAuth";
 import { Header } from "../../components/Header";
 import { Footer } from "../../components/Footer";
+import { PRICING, TIER_LIMITS } from "../../config/pricing";
+import { resolveTier } from "../../lib/tierResolver";
 import {
   ShieldCheck,
   CreditCard,
@@ -107,8 +109,10 @@ const getPersistedC2paScanCount = (): number => {
 
 export default function Dashboard() {
   const { user } = useAppUser();
-  const { isPro } = useAppAuth();
+  const { isPro, isSignedIn, isLoaded } = useAppAuth();
   const { openUserProfile } = useClerk();
+  const currentTier = resolveTier({ isLoaded, isSignedIn, isPro });
+  const tierLimits = TIER_LIMITS[currentTier];
 
   const [cleanCount, setCleanCount] = useState(0);
   const [scanCount, setScanCount] = useState(0);
@@ -122,8 +126,10 @@ export default function Dashboard() {
     posthog.capture("viewed_dashboard", { tier: isPro ? "pro" : "free" });
   }, [isPro]);
 
-  const cleanPercentage = Math.min((cleanCount / 5) * 100, 100);
-  const scanPercentage = Math.min((scanCount / 5) * 100, 100);
+  const cleanLimit = tierLimits.dailyCleanLimit || 1;
+  const scanLimit = tierLimits.dailyScanLimit || 1;
+  const cleanPercentage = Math.min((cleanCount / cleanLimit) * 100, 100);
+  const scanPercentage = Math.min((scanCount / scanLimit) * 100, 100);
 
   return (
     <div className="flex flex-col min-h-screen bg-bg text-ink">
@@ -212,11 +218,11 @@ export default function Dashboard() {
                 <div className="mt-auto">
                   <div className="flex items-baseline justify-between mb-2">
                     <span className="font-sans text-[26px] font-semibold tracking-tight text-ink">
-                      {isPro ? "Unlimited" : `${cleanCount} / 5`}
+                      {isPro ? "Unlimited" : `${cleanCount} / ${tierLimits.dailyCleanLimit}`}
                     </span>
                     {!isPro && (
                       <span className="font-sans text-[12px] text-n500">
-                        {Math.max(0, 5 - cleanCount)} left today
+                        {Math.max(0, tierLimits.dailyCleanLimit - cleanCount)} left today
                       </span>
                     )}
                   </div>
@@ -248,11 +254,11 @@ export default function Dashboard() {
                 <div className="mt-auto">
                   <div className="flex items-baseline justify-between mb-2">
                     <span className="font-sans text-[26px] font-semibold tracking-tight text-ink">
-                      {isPro ? "Unlimited" : `${scanCount} / 5`}
+                      {isPro ? "Unlimited" : `${scanCount} / ${tierLimits.dailyScanLimit}`}
                     </span>
                     {!isPro && (
                       <span className="font-sans text-[12px] text-n500">
-                        {Math.max(0, 5 - scanCount)} left today
+                        {Math.max(0, tierLimits.dailyScanLimit - scanCount)} left today
                       </span>
                     )}
                   </div>
@@ -310,11 +316,13 @@ export default function Dashboard() {
                     Need more? One payment unlocks everything.
                   </h3>
                   <p className="font-sans text-[14px] text-n500 leading-relaxed mb-5 max-w-2xl">
-                    Lifetime Pro removes the daily cap, opens up batches of 50
-                    images, and includes every future tool we ship.
+                    Lifetime Pro removes the daily cap, opens up batches of {TIER_LIMITS.pro.maxBatchSize}{" "}
+                    images, and includes every future tool we ship — now{" "}
+                    {PRICING.displayPrice} ({PRICING.discountLabel}, was{" "}
+                    {PRICING.originalDisplayPrice}).
                   </p>
                   <Link href="/pricing" className="btn-accent">
-                    See pricing
+                    Claim {PRICING.displayPrice} deal
                     <ArrowRight size={13} strokeWidth={2.2} />
                   </Link>
                 </div>

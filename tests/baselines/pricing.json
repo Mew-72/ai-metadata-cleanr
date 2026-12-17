@@ -1,10 +1,10 @@
 {
   "PRICING": {
-    "amount": "24.99",
+    "amount": "4.99",
     "currency": "USD",
-    "displayPrice": "$24.99",
+    "displayPrice": "$4.99",
     "description": "ScrubAI Lifetime Pro Membership",
-    "minCaptureAmount": 24.99
+    "minCaptureAmount": 4.99
   },
   "createOrderPayload": {
     "intent": "CAPTURE",
@@ -12,7 +12,7 @@
       {
         "amount": {
           "currency_code": "USD",
-          "value": "24.99"
+          "value": "4.99"
         },
         "description": "ScrubAI Lifetime Pro Membership"
       }

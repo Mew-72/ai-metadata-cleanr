@@ -11,6 +11,8 @@ import { pixelRedrawTechnique } from "./pixel-redraw-technique";
 import { platformsCheatsheet } from "./platforms-cheatsheet";
 import { c2paExplained } from "./c2pa-explained";
 import { localFirstProcessing } from "./local-first-processing";
+import { aiGeneratorsMetadataGuide } from "./ai-generators-metadata-guide";
+import { marketplaceAndSocialGpsPrivacy } from "./marketplace-and-social-gps-privacy";
 
 export type DocCategory = "Strategy" | "Technical" | "Reference";
 
@@ -128,6 +130,47 @@ export const DOCS: DocEntry[] = [
             "client-side",
         ],
         body: localFirstProcessing,
+    },
+    {
+        slug: "ai-generators-metadata-guide",
+        title: "What AI Image Generators Embed in 2026 (C2PA, XMP & PNG Chunks)",
+        summary:
+            "A tool-by-tool breakdown of the headers, JUMBF manifests, and workflow chunks embedded by ChatGPT, Firefly, Midjourney, ComfyUI, and Gemini.",
+        category: "Reference",
+        readMinutes: 7,
+        tags: [
+            "chatgpt",
+            "openai",
+            "midjourney",
+            "firefly",
+            "comfyui",
+            "flux",
+            "gemini",
+            "synthid",
+            "c2pa",
+            "png chunks",
+        ],
+        body: aiGeneratorsMetadataGuide,
+    },
+    {
+        slug: "marketplace-and-social-gps-privacy",
+        title: "How to Strip GPS & Device Data Before Posting or Selling Online",
+        summary:
+            "Why iPhone HEIC and Android photos expose home GPS coordinates and device identifiers on marketplaces and forums—and how to wipe them in one pass.",
+        category: "Strategy",
+        readMinutes: 6,
+        tags: [
+            "gps",
+            "location",
+            "privacy",
+            "heic",
+            "iphone",
+            "facebook marketplace",
+            "ebay",
+            "depop",
+            "exif",
+        ],
+        body: marketplaceAndSocialGpsPrivacy,
     },
 ];
 

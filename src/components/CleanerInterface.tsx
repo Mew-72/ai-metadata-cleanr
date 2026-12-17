@@ -11,7 +11,7 @@ import { injectExif, CAMERA_PROFILES } from "@/lib/exifInjector";
 import type { ExifProfile } from "@/lib/exifInjector";
 import { resolveTier } from "@/lib/tierResolver";
 import { formatPixelCount } from "@/lib/localeFormat";
-import { TIER_LIMITS, type TierName } from "@/config/pricing";
+import { PRICING, TIER_LIMITS, type TierName } from "@/config/pricing";
 import { BillingModal } from "./BillingModal";
 import { SignUpButton, SignInButton } from "@clerk/nextjs";
 import {
@@ -880,6 +880,10 @@ export function CleanerInterface() {
         output_h: result.height,
         was_heic: isHeic(item.file),
       });
+
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("scrubai:image-scrubbed"));
+      }
 
       return {
         ...item,
@@ -1956,8 +1960,8 @@ export function CleanerInterface() {
 
               <p className="font-sans text-[13.5px] text-n600 leading-relaxed mb-5">
                 {isSignedIn
-                  ? "Upgrade to Lifetime Pro for unlimited daily cleans, batches up to 50 images, and ZIP exports."
-                  : "Create a free account to save your work, or upgrade to Pro for unlimited cleans."}
+                  ? `Upgrade to Lifetime Pro (${PRICING.displayPrice}, ${PRICING.discountLabel} off ${PRICING.originalDisplayPrice}) for unlimited daily cleans, batches up to ${TIER_LIMITS.pro.maxBatchSize} images, and ZIP exports.`
+                  : `Create a free account to unlock ${TIER_LIMITS.user_free.dailyCleanLimit} cleans/day, or upgrade to Lifetime Pro for ${PRICING.displayPrice} (${PRICING.discountLabel}).`}
               </p>
 
               <div className="flex flex-col gap-2.5">

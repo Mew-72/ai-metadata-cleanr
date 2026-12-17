@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { PRICING } from "../../config/pricing";
+import { PRICING, TIER_LIMITS } from "../../config/pricing";
 
 export const metadata: Metadata = {
   title: { absolute: "ScrubAI Pricing - Free & Lifetime Pro Plans" },
   description:
-    `Compare ScrubAI Free and Lifetime Pro plans. ${PRICING.displayPrice} one-time payment. Batch processing up to 50 images, unlimited daily cleans, ZIP exports, and all future tools — no subscription.`,
+    `Compare ScrubAI Free and Lifetime Pro plans. ${PRICING.displayPrice} one-time payment (${PRICING.discountLabel}, was ${PRICING.originalDisplayPrice}). Batch processing up to ${TIER_LIMITS.pro.maxBatchSize} images, unlimited daily cleans, ZIP exports, and all future tools — no subscription.`,
   alternates: { canonical: "/pricing" },
   openGraph: {
     title: "ScrubAI Pricing - Free & Lifetime Pro Plans",
