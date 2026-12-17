@@ -5,7 +5,7 @@ import posthog from "posthog-js";
 import { X, Sparkles, Check } from "lucide-react";
 import { SignInButton } from "@clerk/nextjs";
 import { useAppAuth } from "../hooks/useAppAuth";
-import { PRICING } from "../config/pricing";
+import { PRICING, TIER_LIMITS } from "../config/pricing";
 
 interface BillingModalProps {
   isOpen: boolean;
@@ -52,7 +52,7 @@ export function BillingModal({ isOpen, onClose }: BillingModalProps) {
           </h3>
           <p className="font-sans text-[13.5px] text-n500 leading-relaxed">
             Free tier handles one image at a time. Lifetime Pro unlocks batches
-            of 50, ZIP exports, and unlimited daily cleans.
+            of {TIER_LIMITS.pro.maxBatchSize}, ZIP exports, and unlimited daily cleans.
           </p>
         </div>
 
@@ -61,17 +61,20 @@ export function BillingModal({ isOpen, onClose }: BillingModalProps) {
             <span className="font-sans text-[12px] uppercase tracking-wider text-accent font-medium">
               Lifetime Pro
             </span>
-            <span className="pill pill-accent">Pay once</span>
+            <span className="pill pill-accent">{PRICING.discountLabel} · Pay once</span>
           </div>
-          <div className="flex items-baseline gap-2 mb-3">
+          <div className="flex items-baseline gap-2.5 mb-3">
             <span className="font-sans text-[32px] font-semibold tracking-tight text-ink">
               {PRICING.displayPrice}
+            </span>
+            <span className="font-sans text-[16px] text-n400 line-through">
+              {PRICING.originalDisplayPrice}
             </span>
             <span className="font-sans text-[13px] text-n500">one-time</span>
           </div>
           <ul className="flex flex-col gap-2 mb-1">
             {[
-              "Up to 50 images per batch",
+              `Up to ${TIER_LIMITS.pro.maxBatchSize} images per batch`,
               "Unlimited cleans &amp; C2PA scans",
               "ZIP exports",
               "All future tools included",

@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { Header } from "../../components/Header";
 import { Footer } from "../../components/Footer";
+import { TIER_LIMITS } from "../../config/pricing";
 import {
     ShieldCheck,
     Lock,
@@ -247,7 +248,7 @@ export default function AboutPage() {
                             </h2>
                             <p className="font-sans text-[15px] text-n500 max-w-xl mx-auto mb-8">
                                 The simplest way to understand what ScrubAI does is to drop an
-                                image into it. Five free cleans a day, no sign-up.
+                                image into it. {TIER_LIMITS.guest_free.dailyCleanLimit} free cleans a day as a guest ({TIER_LIMITS.user_free.dailyCleanLimit}/day signed in), no sign-up required.
                             </p>
                             <div className="flex flex-col sm:flex-row gap-3 justify-center">
                                 <Link href="/#workspace" className="btn-primary">

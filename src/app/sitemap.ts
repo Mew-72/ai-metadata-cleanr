@@ -10,16 +10,18 @@ import { absoluteUrl } from "../lib/url";
  * one is emitted with no lastmod rather than a made-up date.
  */
 export const LAST_MODIFIED: Record<string, string> = {
-  "/": "2026-11-26",
-  "/pricing": "2026-06-23",
+  "/": "2026-12-17",
+  "/pricing": "2026-12-17",
   "/about": "2026-06-06",
   "/c2pa-scanner": "2026-11-26",
-  "/docs": "2026-11-26",
+  "/docs": "2026-12-17",
   "/docs/reach-penalties": "2026-06-06",
   "/docs/pixel-redraw-technique": "2026-06-06",
-  "/docs/platforms-cheatsheet": "2026-06-06",
+  "/docs/platforms-cheatsheet": "2026-12-17",
   "/docs/c2pa-explained": "2026-11-26",
   "/docs/local-first-processing": "2026-11-26",
+  "/docs/ai-generators-metadata-guide": "2026-12-17",
+  "/docs/marketplace-and-social-gps-privacy": "2026-12-17",
   "/privacy": "2026-06-06",
   "/terms": "2026-06-06",
   "/security": "2026-06-06",
