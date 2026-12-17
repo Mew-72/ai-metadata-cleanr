@@ -123,24 +123,6 @@ export default function Home() {
             >
               See why we built ScrubAI
             </Link>
-            <span className="hidden sm:inline text-n300">·</span>
-            <a
-              href="https://github.com/Mew-72/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="taste-link hover:text-ink"
-            >
-              Follow on GitHub
-            </a>
-            <span className="hidden sm:inline text-n300">·</span>
-            <a
-              href="https://www.linkedin.com/in/mayank-kumar77/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="taste-link hover:text-ink"
-            >
-              Connect on LinkedIn
-            </a>
           </div>
         </div>
       </section>
