@@ -9,7 +9,7 @@
 
 export const PRICING = {
   /** The amount charged for Lifetime Pro (in USD). */
-  amount: "24.99",
+  amount: "4.99",
 
   /** Currency code for PayPal orders. */
   currency: "USD",
@@ -42,7 +42,7 @@ export interface TierLimits {
 }
 
 export const TIER_LIMITS: Record<TierName, TierLimits> = {
-  guest_free: { dailyCleanLimit: 5, maxBatchSize: 1, maxUploadMB: 25 },
-  user_free: { dailyCleanLimit: 10, maxBatchSize: 1, maxUploadMB: 25 },
+  guest_free: { dailyCleanLimit: 5, maxBatchSize: 1, maxUploadMB: 5 },
+  user_free: { dailyCleanLimit: 10, maxBatchSize: 1, maxUploadMB: 10 },
   pro: { dailyCleanLimit: 0, maxBatchSize: 50, maxUploadMB: 100 },
 };
